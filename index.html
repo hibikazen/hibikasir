@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KasirKu — Aplikasi Kasir Sederhana</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; }
+  header { background: #4f46e5; color: #fff; padding: 20px 24px; }
+  header h1 { margin: 0; font-size: 26px; }
+  header p { margin: 4px 0 0; opacity: .9; }
+  nav { display: flex; gap: 8px; padding: 12px 24px 0; }
+  nav button { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 10px 18px; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 15px; border-bottom: none; }
+  nav button.active { background: #4f46e5; color: #fff; border-color: #4f46e5; font-weight: 600; }
+  main { max-width: 960px; margin: 0 auto; padding: 0 24px 40px; }
+  section { background: #fff; border: 1px solid #e2e8f0; border-radius: 0 8px 8px 8px; padding: 20px; margin-top: -1px; }
+  section.hidden { display: none; }
+  h2 { margin-top: 0; font-size: 20px; }
+  form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #475569; }
+  input, select { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; min-width: 140px; }
+  input:focus, select:focus { outline: 2px solid #818cf8; border-color: #4f46e5; }
+  button { cursor: pointer; }
+  .btn { background: #4f46e5; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-size: 14px; }
+  .btn:hover { background: #4338ca; }
+  .btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+  .btn-danger { background: #dc2626; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-small { padding: 5px 10px; font-size: 13px; }
+  .btn-ghost { background: #e2e8f0; color: #334155; border: none; padding: 5px 10px; border-radius: 6px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { border: 1px solid #e2e8f0; padding: 9px 10px; text-align: left; font-size: 14px; }
+  th { background: #f8fafc; }
+  tr.detail-row td { background: #f8fafc; font-size: 13px; }
+  .error { color: #dc2626; font-size: 13px; margin: 6px 0; min-height: 18px; }
+  .ok { color: #15803d; font-size: 13px; margin: 6px 0; min-height: 18px; }
+  .summary { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+  .summary .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; min-width: 180px; }
+  .summary .card b { display: block; font-size: 20px; margin-top: 4px; }
+  .summary .card span { font-size: 13px; color: #64748b; }
+  .struk { background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 16px; margin-top: 16px; }
+  .struk.hidden { display: none; }
+  .struk h3 { margin: 0 0 8px; }
+  .muted { color: #64748b; font-size: 13px; }
+  footer { text-align: center; padding: 16px; color: #94a3b8; font-size: 13px; }
+  footer button { background: none; border: none; color: #94a3b8; text-decoration: underline; font-size: 13px; cursor: pointer; }
+  .qty-input { width: 64px; min-width: 64px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>KasirKu</h1>
+  <p>Aplikasi Kasir Sederhana — kelola produk, transaksi penjualan, dan riwayat transaksi.</p>
+</header>
+
+<nav>
+  <button data-tab="produk" class="active">1. Kelola Produk</button>
+  <button data-tab="transaksi">2. Transaksi Penjualan</button>
+  <button data-tab="riwayat">3. Riwayat Transaksi</button>
+</nav>
+
+<main>
+  <!-- ============ FITUR 1: KELOLA PRODUK ============ -->
+  <section id="section-produk">
+    <h2>Fitur 1 — Kelola Produk</h2>
+    <form id="produk-form">
+      <label>Nama Produk
+        <input type="text" id="p-nama" placeholder="cth: Kopi Hitam" autocomplete="off">
+      </label>
+      <label>Harga (Rp)
+        <input type="number" id="p-harga" placeholder="cth: 8000" min="1" step="1">
+      </label>
+      <label>Stok
+        <input type="number" id="p-stok" placeholder="cth: 20" min="0" step="1">
+      </label>
+      <button type="submit" class="btn">Tambah Produk</button>
+    </form>
+    <p id="produk-error" class="error"></p>
+    <p id="produk-ok" class="ok"></p>
+    <table>
+      <thead>
+        <tr><th>Nama Produk</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr>
+      </thead>
+      <tbody id="produk-body"></tbody>
+    </table>
+    <p class="muted">Produk yang sudah ada tidak bisa ditambahkan dua kali (nama harus unik).</p>
+  </section>
+
+  <!-- ============ FITUR 2: TRANSAKSI PENJUALAN ============ -->
+  <section id="section-transaksi" class="hidden">
+    <h2>Fitur 2 — Transaksi Penjualan</h2>
+    <h3>Pilih Produk</h3>
+    <table>
+      <thead>
+        <tr><th>Nama Produk</th><th>Harga</th><th>Stok</th><th>Jumlah</th><th></th></tr>
+      </thead>
+      <tbody id="jual-body"></tbody>
+    </table>
+    <h3>Keranjang</h3>
+    <table>
+      <thead>
+        <tr><th>Produk</th><th>Harga</th><th>Qty</th><th>Subtotal</th><th>Aksi</th></tr>
+      </thead>
+      <tbody id="keranjang-body"></tbody>
+    </table>
+    <div class="summary">
+      <div class="card"><span>Subtotal</span><b id="sum-subtotal">Rp 0</b></div>
+      <div class="card"><span>Diskon</span><b id="sum-diskon">Rp 0</b></div>
+      <div class="card"><span>Total Bayar</span><b id="total-bayar">Rp 0</b></div>
+    </div>
+    <form id="bayar-form">
+      <label>Diskon (%)
+        <input type="number" id="diskon" value="0" min="0" max="100" step="1">
+      </label>
+      <label>Uang Dibayar (Rp)
+        <input type="number" id="bayar" placeholder="cth: 50000" min="0" step="1">
+      </label>
+      <button type="submit" class="btn" id="btn-bayar">Bayar &amp; Selesaikan</button>
+    </form>
+    <p id="transaksi-error" class="error"></p>
+    <p>Kembalian: <b id="kembalian">Rp 0</b></p>
+    <div id="struk" class="struk hidden">
+      <h3>Struk — Transaksi Berhasil</h3>
+      <div id="struk-isi"></div>
+      <button class="btn" id="btn-struk-tutup" style="margin-top:10px">Transaksi Baru</button>
+    </div>
+  </section>
+
+  <!-- ============ FITUR 3: RIWAYAT TRANSAKSI ============ -->
+  <section id="section-riwayat" class="hidden">
+    <h2>Fitur 3 — Riwayat Transaksi</h2>
+    <div class="summary">
+      <div class="card"><span>Jumlah Transaksi</span><b id="total-transaksi">0</b></div>
+      <div class="card"><span>Total Pemasukan</span><b id="total-pemasukan">Rp 0</b></div>
+    </div>
+    <button class="btn btn-danger btn-small" id="btn-hapus-riwayat">Hapus Semua Riwayat</button>
+    <table>
+      <thead>
+        <tr><th>ID Transaksi</th><th>Tanggal</th><th>Item</th><th>Total</th><th>Dibayar</th><th>Kembalian</th><th>Aksi</th></tr>
+      </thead>
+      <tbody id="riwayat-body"></tbody>
+    </table>
+    <p class="muted" id="riwayat-kosong">Belum ada transaksi.</p>
+  </section>
+</main>
+
+<footer>
+  KasirKu — data tersimpan di browser (localStorage). &nbsp;·&nbsp;
+  <button id="btn-reset">Reset Data Demo</button>
+</footer>
+
+<script>
+"use strict";
+var KEY = "kasirku_data_v1";
+
+var SEED = [
+  { id: "P1", name: "Kopi Hitam",  price: 8000,  stock: 20 },
+  { id: "P2", name: "Teh Manis",   price: 5000,  stock: 25 },
+  { id: "P3", name: "Mie Goreng",  price: 12000, stock: 15 },
+  { id: "P4", name: "Roti Bakar",  price: 10000, stock: 10 },
+  { id: "P5", name: "Air Mineral", price: 4000,  stock: 30 }
+];
+
+function load() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* data rusak -> pakai data awal */ }
+  return {
+    products: SEED.map(function (p) { return { id: p.id, name: p.name, price: p.price, stock: p.stock }; }),
+    cart: [],
+    transactions: []
+  };
+}
+
+var db = load();
+
+function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+
+function fmt(n) { return "Rp " + Number(n).toLocaleString("id-ID"); }
+
+function findProduct(id) {
+  for (var i = 0; i < db.products.length; i++) if (db.products[i].id === id) return db.products[i];
+  return null;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* ---------- Tab ---------- */
+document.querySelectorAll("nav button").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    document.querySelectorAll("nav button").forEach(function (b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    document.querySelectorAll("main section").forEach(function (s) { s.classList.add("hidden"); });
+    document.getElementById("section-" + btn.getAttribute("data-tab")).classList.remove("hidden");
+    renderAll();
+  });
+});
+
+/* ---------- FITUR 1: Kelola Produk ---------- */
+function renderProduk() {
+  var body = document.getElementById("produk-body");
+  body.innerHTML = "";
+  db.products.forEach(function (p) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + esc(p.name) + "</td><td>" + fmt(p.price) + "</td><td>" + p.stock + "</td>" +
+      '<td><button class="btn btn-danger btn-small" data-hapus-produk="' + p.id + '">Hapus</button></td>';
+    body.appendChild(tr);
+  });
+  body.querySelectorAll("[data-hapus-produk]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var id = btn.getAttribute("data-hapus-produk");
+      var p = findProduct(id);
+      if (!p) return;
+      if (!confirm("Hapus produk \"" + p.name + "\"?")) return;
+      db.products = db.products.filter(function (x) { return x.id !== id; });
+      db.cart = db.cart.filter(function (c) { return c.productId !== id; });
+      save(); renderAll();
+      document.getElementById("produk-ok").textContent = "Produk \"" + p.name + "\" dihapus.";
+    });
+  });
+}
+
+document.getElementById("produk-form").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var err = document.getElementById("produk-error");
+  var ok = document.getElementById("produk-ok");
+  err.textContent = ""; ok.textContent = "";
+  var name = document.getElementById("p-nama").value.trim();
+  var price = Number(document.getElementById("p-harga").value);
+  var stock = Number(document.getElementById("p-stok").value);
+
+  if (!name) { err.textContent = "Nama produk wajib diisi."; return; }
+  if (!Number.isInteger(price) || price <= 0) { err.textContent = "Harga harus berupa bilangan bulat lebih dari 0."; return; }
+  if (!Number.isInteger(stock) || stock < 0) { err.textContent = "Stok harus berupa bilangan bulat 0 atau lebih."; return; }
+  var dupe = db.products.some(function (p) { return p.name.toLowerCase() === name.toLowerCase(); });
+  if (dupe) { err.textContent = "Produk dengan nama tersebut sudah ada."; return; }
+
+  db.products.push({ id: "P" + Date.now(), name: name, price: price, stock: stock });
+  save(); renderAll();
+  document.getElementById("produk-form").reset();
+  ok.textContent = "Produk \"" + name + "\" berhasil ditambahkan.";
+});
+
+/* ---------- FITUR 2: Transaksi Penjualan ---------- */
+function cartLines() {
+  return db.cart.map(function (c) {
+    var p = findProduct(c.productId);
+    return p ? { product: p, qty: c.qty, subtotal: p.price * c.qty } : null;
+  }).filter(Boolean);
+}
+
+function totals() {
+  var lines = cartLines();
+  var subtotal = lines.reduce(function (s, l) { return s + l.subtotal; }, 0);
+  var pct = Number(document.getElementById("diskon").value);
+  if (!Number.isFinite(pct)) pct = 0;
+  var discountRp = Math.round(subtotal * pct / 100);
+  return { lines: lines, subtotal: subtotal, pct: pct, discountRp: discountRp, total: subtotal - discountRp };
+}
+
+function renderTransaksi() {
+  var jual = document.getElementById("jual-body");
+  jual.innerHTML = "";
+  db.products.forEach(function (p) {
+    var tr = document.createElement("tr");
+    var disabled = p.stock <= 0 ? "disabled" : "";
+    var stokLabel = p.stock <= 0 ? "Habis" : String(p.stock);
+    tr.innerHTML = "<td>" + esc(p.name) + "</td><td>" + fmt(p.price) + "</td><td>" + stokLabel + "</td>" +
+      '<td><input type="number" class="qty-input" id="qty-' + p.id + '" value="1" min="1" step="1" ' + disabled + '></td>' +
+      '<td><button class="btn btn-small btn-tambah" data-tambah="' + p.id + '" ' + disabled + '>Tambah</button></td>';
+    jual.appendChild(tr);
+  });
+  jual.querySelectorAll("[data-tambah]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var id = btn.getAttribute("data-tambah");
+      var p = findProduct(id);
+      var err = document.getElementById("transaksi-error");
+      err.textContent = "";
+      if (!p) return;
+      var qty = Number(document.getElementById("qty-" + id).value);
+      if (!Number.isInteger(qty) || qty < 1) { err.textContent = "Jumlah harus berupa bilangan bulat minimal 1."; return; }
+      var inCart = db.cart.find(function (c) { return c.productId === id; });
+      var sudah = inCart ? inCart.qty : 0;
+      if (sudah + qty > p.stock) { err.textContent = "Jumlah melebihi stok yang tersedia (" + p.stock + ")."; return; }
+      if (inCart) inCart.qty += qty; else db.cart.push({ productId: id, qty: qty });
+      save(); renderAll();
+    });
+  });
+
+  var ker = document.getElementById("keranjang-body");
+  ker.innerHTML = "";
+  var lines = cartLines();
+  if (lines.length === 0) {
+    ker.innerHTML = '<tr><td colspan="5" class="muted">Keranjang masih kosong.</td></tr>';
+  }
+  lines.forEach(function (l) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + esc(l.product.name) + "</td><td>" + fmt(l.product.price) + "</td>" +
+      '<td><button class="btn-ghost" data-kurang="' + l.product.id + '">−</button> ' + l.qty +
+      ' <button class="btn-ghost" data-tambah-qty="' + l.product.id + '">+</button></td>' +
+      "<td>" + fmt(l.subtotal) + "</td>" +
+      '<td><button class="btn btn-danger btn-small" data-hapus-item="' + l.product.id + '">Hapus</button></td>';
+    ker.appendChild(tr);
+  });
+  ker.querySelectorAll("[data-kurang]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var c = db.cart.find(function (x) { return x.productId === btn.getAttribute("data-kurang"); });
+      if (!c) return;
+      c.qty -= 1;
+      if (c.qty <= 0) db.cart = db.cart.filter(function (x) { return x !== c; });
+      save(); renderAll();
+    });
+  });
+  ker.querySelectorAll("[data-tambah-qty]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var id = btn.getAttribute("data-tambah-qty");
+      var p = findProduct(id);
+      var c = db.cart.find(function (x) { return x.productId === id; });
+      var err = document.getElementById("transaksi-error");
+      err.textContent = "";
+      if (!p || !c) return;
+      if (c.qty + 1 > p.stock) { err.textContent = "Jumlah melebihi stok yang tersedia (" + p.stock + ")."; return; }
+      c.qty += 1;
+      save(); renderAll();
+    });
+  });
+  ker.querySelectorAll("[data-hapus-item]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      db.cart = db.cart.filter(function (x) { return x.productId !== btn.getAttribute("data-hapus-item"); });
+      save(); renderAll();
+    });
+  });
+
+  var t = totals();
+  document.getElementById("sum-subtotal").textContent = fmt(t.subtotal);
+  document.getElementById("sum-diskon").textContent = fmt(t.discountRp);
+  document.getElementById("total-bayar").textContent = fmt(t.total);
+  var bayar = Number(document.getElementById("bayar").value);
+  document.getElementById("kembalian").textContent = fmt(Number.isFinite(bayar) && bayar > 0 ? Math.max(0, bayar - t.total) : 0);
+}
+
+document.getElementById("diskon").addEventListener("input", renderTransaksi);
+document.getElementById("bayar").addEventListener("input", renderTransaksi);
+
+document.getElementById("bayar-form").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var err = document.getElementById("transaksi-error");
+  err.textContent = "";
+  var t = totals();
+  var bayar = Number(document.getElementById("bayar").value);
+
+  if (t.lines.length === 0) { err.textContent = "Keranjang masih kosong."; return; }
+  if (!Number.isFinite(t.pct) || t.pct < 0 || t.pct > 100) { err.textContent = "Diskon harus 0 sampai 100 persen."; return; }
+  if (!Number.isInteger(bayar) || bayar < 0) { err.textContent = "Uang dibayar harus berupa bilangan bulat 0 atau lebih."; return; }
+  for (var i = 0; i < t.lines.length; i++) {
+    if (t.lines[i].qty > t.lines[i].product.stock) { err.textContent = "Stok \"" + t.lines[i].product.name + "\" tidak mencukupi."; return; }
+  }
+  if (bayar < t.total) { err.textContent = "Uang dibayar kurang dari total (" + fmt(t.total) + ")."; return; }
+
+  var trx = {
+    id: "TRX-" + Date.now().toString(36).toUpperCase(),
+    date: new Date().toLocaleString("id-ID"),
+    items: t.lines.map(function (l) { return { name: l.product.name, price: l.product.price, qty: l.qty, subtotal: l.subtotal }; }),
+    subtotal: t.subtotal,
+    discountPct: t.pct,
+    discountRp: t.discountRp,
+    total: t.total,
+    paid: bayar,
+    change: bayar - t.total
+  };
+  t.lines.forEach(function (l) { l.product.stock -= l.qty; });
+  db.transactions.unshift(trx);
+  db.cart = [];
+  save();
+
+  var isi = "<p><b>" + trx.id + "</b> — " + trx.date + "</p><ul>" +
+    trx.items.map(function (it) { return "<li>" + esc(it.name) + " × " + it.qty + " — " + fmt(it.subtotal) + "</li>"; }).join("") +
+    "</ul><p>Subtotal: " + fmt(trx.subtotal) + "<br>Diskon (" + trx.discountPct + "%): " + fmt(trx.discountRp) +
+    "<br><b>Total: " + fmt(trx.total) + "</b><br>Dibayar: " + fmt(trx.paid) + "<br><b>Kembalian: " + fmt(trx.change) + "</b></p>";
+  document.getElementById("struk-isi").innerHTML = isi;
+  document.getElementById("struk").classList.remove("hidden");
+  document.getElementById("bayar").value = "";
+  document.getElementById("diskon").value = "0";
+  renderAll();
+});
+
+document.getElementById("btn-struk-tutup").addEventListener("click", function () {
+  document.getElementById("struk").classList.add("hidden");
+});
+
+/* ---------- FITUR 3: Riwayat Transaksi ---------- */
+function renderRiwayat() {
+  document.getElementById("total-transaksi").textContent = String(db.transactions.length);
+  var pemasukan = db.transactions.reduce(function (s, t) { return s + t.total; }, 0);
+  document.getElementById("total-pemasukan").textContent = fmt(pemasukan);
+  document.getElementById("riwayat-kosong").style.display = db.transactions.length === 0 ? "block" : "none";
+
+  var body = document.getElementById("riwayat-body");
+  body.innerHTML = "";
+  db.transactions.forEach(function (trx, idx) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + trx.id + "</td><td>" + trx.date + "</td><td>" + trx.items.length + " item</td><td>" + fmt(trx.total) + "</td><td>" + fmt(trx.paid) + "</td><td>" + fmt(trx.change) + "</td>" +
+      '<td><button class="btn-ghost" data-detail="' + idx + '">Detail</button> ' +
+      '<button class="btn btn-danger btn-small" data-hapus-trx="' + idx + '">Hapus</button></td>';
+    body.appendChild(tr);
+    var det = document.createElement("tr");
+    det.className = "detail-row";
+    det.style.display = "none";
+    det.innerHTML = "<td colspan=\"7\">" + trx.items.map(function (it) {
+      return esc(it.name) + " × " + it.qty + " @ " + fmt(it.price) + " = " + fmt(it.subtotal);
+    }).join("<br>") + "<br>Subtotal " + fmt(trx.subtotal) + " · Diskon " + fmt(trx.discountRp) + " (" + trx.discountPct + "%)</td>";
+    body.appendChild(det);
+  });
+  body.querySelectorAll("[data-detail]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var row = btn.closest("tr").nextElementSibling;
+      row.style.display = row.style.display === "none" ? "" : "none";
+    });
+  });
+  body.querySelectorAll("[data-hapus-trx]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var idx = Number(btn.getAttribute("data-hapus-trx"));
+      if (!confirm("Hapus transaksi " + db.transactions[idx].id + "?")) return;
+      db.transactions.splice(idx, 1);
+      save(); renderAll();
+    });
+  });
+}
+
+document.getElementById("btn-hapus-riwayat").addEventListener("click", function () {
+  if (db.transactions.length === 0) return;
+  if (!confirm("Hapus SEMUA riwayat transaksi?")) return;
+  db.transactions = [];
+  save(); renderAll();
+});
+
+/* ---------- Reset demo ---------- */
+document.getElementById("btn-reset").addEventListener("click", function () {
+  if (!confirm("Reset semua data KasirKu ke data awal?")) return;
+  localStorage.removeItem(KEY);
+  db = load();
+  document.getElementById("struk").classList.add("hidden");
+  document.getElementById("diskon").value = "0";
+  document.getElementById("bayar").value = "";
+  renderAll();
+});
+
+/* ---------- Init ---------- */
+function renderAll() { renderProduk(); renderTransaksi(); renderRiwayat(); }
+renderAll();
+</script>
+</body>
+</html>
