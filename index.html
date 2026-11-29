@@ -3,67 +3,76 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KasirKu — Aplikasi Kasir Sederhana</title>
+<title>KasirKu: Aplikasi Kasir Sederhana</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; }
-  header { background: #4f46e5; color: #fff; padding: 20px 24px; }
-  header h1 { margin: 0; font-size: 26px; }
-  header p { margin: 4px 0 0; opacity: .9; }
-  nav { display: flex; gap: 8px; padding: 12px 24px 0; }
-  nav button { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 10px 18px; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 15px; border-bottom: none; }
-  nav button.active { background: #4f46e5; color: #fff; border-color: #4f46e5; font-weight: 600; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #faf8f2; color: #1c1a17; line-height: 1.5; }
+  header { max-width: 960px; margin: 0 auto; padding: 28px 24px 18px; border-bottom: 2px solid #1c1a17; }
+  header h1 { margin: 0; font-size: 30px; }
+  header p { margin: 6px 0 0; color: #5f5a52; }
+  nav { max-width: 960px; margin: 0 auto; padding: 16px 24px 0; display: flex; }
+  nav button { border: 1px solid #d8d2c4; border-bottom: none; background: #faf8f2; color: #1c1a17; padding: 10px 18px; min-height: 44px; cursor: pointer; font-size: 15px; }
+  nav button.active { background: #1c1a17; color: #faf8f2; border-color: #1c1a17; font-weight: 600; }
   main { max-width: 960px; margin: 0 auto; padding: 0 24px 40px; }
-  section { background: #fff; border: 1px solid #e2e8f0; border-radius: 0 8px 8px 8px; padding: 20px; margin-top: -1px; }
+  section { background: #fffdf8; border: 1px solid #d8d2c4; padding: 20px; }
   section.hidden { display: none; }
-  h2 { margin-top: 0; font-size: 20px; }
+  h2 { margin: 0 0 14px; font-size: 20px; }
+  h3 { margin: 20px 0 8px; font-size: 16px; }
   form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
-  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #475569; }
-  input, select { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; min-width: 140px; }
-  input:focus, select:focus { outline: 2px solid #818cf8; border-color: #4f46e5; }
-  button { cursor: pointer; }
-  .btn { background: #4f46e5; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-size: 14px; }
-  .btn:hover { background: #4338ca; }
-  .btn:disabled { background: #cbd5e1; cursor: not-allowed; }
-  .btn-danger { background: #dc2626; }
-  .btn-danger:hover { background: #b91c1c; }
-  .btn-small { padding: 5px 10px; font-size: 13px; }
-  .btn-ghost { background: #e2e8f0; color: #334155; border: none; padding: 5px 10px; border-radius: 6px; font-size: 13px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5f5a52; }
+  input, select { padding: 10px; border: 1px solid #d8d2c4; font-size: 14px; min-width: 140px; min-height: 44px; background: #fffdf8; color: #1c1a17; }
+  input:focus, select:focus { outline: 2px solid #1e6b3a; outline-offset: 1px; border-color: #1e6b3a; }
+  :focus-visible { outline: 2px solid #1e6b3a; outline-offset: 2px; }
+  button { cursor: pointer; font-family: inherit; }
+  .btn { background: #1c1a17; color: #faf8f2; border: 1px solid #1c1a17; padding: 10px 16px; min-height: 44px; font-size: 14px; }
+  .btn:hover { background: #33302c; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  #btn-bayar { background: #1e6b3a; border-color: #1e6b3a; }
+  #btn-bayar:hover { background: #17552e; }
+  .btn-danger { background: #fffdf8; color: #b3261e; border: 1px solid #b3261e; }
+  .btn-danger:hover { background: #fdf0ef; }
+  .btn-small { padding: 8px 12px; font-size: 13px; min-height: 44px; min-width: 44px; }
+  .btn-ghost { background: #fffdf8; color: #1c1a17; border: 1px solid #d8d2c4; padding: 8px 10px; min-height: 44px; min-width: 44px; font-size: 14px; }
+  .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-  th, td { border: 1px solid #e2e8f0; padding: 9px 10px; text-align: left; font-size: 14px; }
-  th { background: #f8fafc; }
-  tr.detail-row td { background: #f8fafc; font-size: 13px; }
-  .error { color: #dc2626; font-size: 13px; margin: 6px 0; min-height: 18px; }
-  .ok { color: #15803d; font-size: 13px; margin: 6px 0; min-height: 18px; }
+  th, td { border: 1px solid #e3ddcc; padding: 9px 10px; text-align: left; font-size: 14px; }
+  th { background: #f3efe4; }
+  tr.detail-row td { background: #f3efe4; font-size: 13px; }
+  .uang { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .error { color: #b3261e; font-size: 13px; margin: 6px 0; min-height: 18px; }
+  .ok { color: #1e6b3a; font-size: 13px; margin: 6px 0; min-height: 18px; }
   .summary { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
-  .summary .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; min-width: 180px; }
-  .summary .card b { display: block; font-size: 20px; margin-top: 4px; }
-  .summary .card span { font-size: 13px; color: #64748b; }
-  .struk { background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 16px; margin-top: 16px; }
+  .summary .card { background: #fffdf8; border: 1px solid #d8d2c4; padding: 12px 16px; min-width: 180px; }
+  .summary .card b { display: block; font-size: 20px; margin-top: 4px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .summary .card span { font-size: 13px; color: #5f5a52; }
+  #total-bayar, #total-pemasukan, #kembalian { color: #1e6b3a; }
+  .struk { background: #fffdf8; border: 1px dashed #1c1a17; padding: 16px; margin-top: 16px; }
   .struk.hidden { display: none; }
   .struk h3 { margin: 0 0 8px; }
-  .muted { color: #64748b; font-size: 13px; }
-  footer { text-align: center; padding: 16px; color: #94a3b8; font-size: 13px; }
-  footer button { background: none; border: none; color: #94a3b8; text-decoration: underline; font-size: 13px; cursor: pointer; }
+  #struk-isi { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; }
+  .muted { color: #5f5a52; font-size: 13px; }
+  footer { max-width: 960px; margin: 0 auto; text-align: center; padding: 16px 24px 32px; color: #5f5a52; font-size: 13px; }
+  footer button { background: none; border: none; color: #5f5a52; text-decoration: underline; font-size: 13px; cursor: pointer; padding: 10px; min-height: 44px; }
   .qty-input { width: 64px; min-width: 64px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
 <header>
   <h1>KasirKu</h1>
-  <p>Aplikasi Kasir Sederhana — kelola produk, transaksi penjualan, dan riwayat transaksi.</p>
+  <p>Aplikasi kasir sederhana. Kelola produk, layani penjualan, dan lihat riwayat transaksi.</p>
 </header>
 
 <nav>
-  <button data-tab="produk" class="active">1. Kelola Produk</button>
+  <button data-tab="produk" class="active" aria-current="true">1. Kelola Produk</button>
   <button data-tab="transaksi">2. Transaksi Penjualan</button>
   <button data-tab="riwayat">3. Riwayat Transaksi</button>
 </nav>
 
 <main>
-  <!-- ============ FITUR 1: KELOLA PRODUK ============ -->
+  <!-- Kelola produk -->
   <section id="section-produk">
-    <h2>Fitur 1 — Kelola Produk</h2>
+    <h2>Kelola Produk</h2>
     <form id="produk-form">
       <label>Nama Produk
         <input type="text" id="p-nama" placeholder="cth: Kopi Hitam" autocomplete="off">
@@ -78,32 +87,38 @@
     </form>
     <p id="produk-error" class="error"></p>
     <p id="produk-ok" class="ok"></p>
+    <div class="table-wrap">
     <table>
       <thead>
         <tr><th>Nama Produk</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr>
       </thead>
       <tbody id="produk-body"></tbody>
     </table>
+    </div>
     <p class="muted">Produk yang sudah ada tidak bisa ditambahkan dua kali (nama harus unik).</p>
   </section>
 
-  <!-- ============ FITUR 2: TRANSAKSI PENJUALAN ============ -->
+  <!-- Transaksi penjualan -->
   <section id="section-transaksi" class="hidden">
-    <h2>Fitur 2 — Transaksi Penjualan</h2>
+    <h2>Transaksi Penjualan</h2>
     <h3>Pilih Produk</h3>
+    <div class="table-wrap">
     <table>
       <thead>
         <tr><th>Nama Produk</th><th>Harga</th><th>Stok</th><th>Jumlah</th><th></th></tr>
       </thead>
       <tbody id="jual-body"></tbody>
     </table>
+    </div>
     <h3>Keranjang</h3>
+    <div class="table-wrap">
     <table>
       <thead>
         <tr><th>Produk</th><th>Harga</th><th>Qty</th><th>Subtotal</th><th>Aksi</th></tr>
       </thead>
       <tbody id="keranjang-body"></tbody>
     </table>
+    </div>
     <div class="summary">
       <div class="card"><span>Subtotal</span><b id="sum-subtotal">Rp 0</b></div>
       <div class="card"><span>Diskon</span><b id="sum-diskon">Rp 0</b></div>
@@ -119,34 +134,36 @@
       <button type="submit" class="btn" id="btn-bayar">Bayar &amp; Selesaikan</button>
     </form>
     <p id="transaksi-error" class="error"></p>
-    <p>Kembalian: <b id="kembalian">Rp 0</b></p>
+    <p>Kembalian: <b id="kembalian" class="uang">Rp 0</b></p>
     <div id="struk" class="struk hidden">
-      <h3>Struk — Transaksi Berhasil</h3>
+      <h3>Struk</h3>
       <div id="struk-isi"></div>
       <button class="btn" id="btn-struk-tutup" style="margin-top:10px">Transaksi Baru</button>
     </div>
   </section>
 
-  <!-- ============ FITUR 3: RIWAYAT TRANSAKSI ============ -->
+  <!-- Riwayat transaksi -->
   <section id="section-riwayat" class="hidden">
-    <h2>Fitur 3 — Riwayat Transaksi</h2>
+    <h2>Riwayat Transaksi</h2>
     <div class="summary">
       <div class="card"><span>Jumlah Transaksi</span><b id="total-transaksi">0</b></div>
       <div class="card"><span>Total Pemasukan</span><b id="total-pemasukan">Rp 0</b></div>
     </div>
     <button class="btn btn-danger btn-small" id="btn-hapus-riwayat">Hapus Semua Riwayat</button>
+    <div class="table-wrap">
     <table>
       <thead>
         <tr><th>ID Transaksi</th><th>Tanggal</th><th>Item</th><th>Total</th><th>Dibayar</th><th>Kembalian</th><th>Aksi</th></tr>
       </thead>
       <tbody id="riwayat-body"></tbody>
     </table>
+    </div>
     <p class="muted" id="riwayat-kosong">Belum ada transaksi.</p>
   </section>
 </main>
 
 <footer>
-  KasirKu — data tersimpan di browser (localStorage). &nbsp;·&nbsp;
+  KasirKu. Data tersimpan di browser (localStorage). &nbsp;·&nbsp;
   <button id="btn-reset">Reset Data Demo</button>
 </footer>
 
@@ -166,7 +183,7 @@ function load() {
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) return JSON.parse(raw);
-  } catch (e) { /* data rusak -> pakai data awal */ }
+  } catch (e) { /* data rusak, pakai data awal */ }
   return {
     products: SEED.map(function (p) { return { id: p.id, name: p.name, price: p.price, stock: p.stock }; }),
     cart: [],
@@ -189,25 +206,30 @@ function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-/* ---------- Tab ---------- */
+/* Tab */
 document.querySelectorAll("nav button").forEach(function (btn) {
   btn.addEventListener("click", function () {
-    document.querySelectorAll("nav button").forEach(function (b) { b.classList.remove("active"); });
+    document.querySelectorAll("nav button").forEach(function (b) { b.classList.remove("active"); b.removeAttribute("aria-current"); });
     btn.classList.add("active");
+    btn.setAttribute("aria-current", "true");
     document.querySelectorAll("main section").forEach(function (s) { s.classList.add("hidden"); });
     document.getElementById("section-" + btn.getAttribute("data-tab")).classList.remove("hidden");
     renderAll();
   });
 });
 
-/* ---------- FITUR 1: Kelola Produk ---------- */
+/* Kelola produk */
 function renderProduk() {
   var body = document.getElementById("produk-body");
   body.innerHTML = "";
+  if (db.products.length === 0) {
+    body.innerHTML = '<tr><td colspan="4" class="muted">Belum ada produk. Tambah produk pertama lewat formulir di atas.</td></tr>';
+    return;
+  }
   db.products.forEach(function (p) {
     var tr = document.createElement("tr");
-    tr.innerHTML = "<td>" + esc(p.name) + "</td><td>" + fmt(p.price) + "</td><td>" + p.stock + "</td>" +
-      '<td><button class="btn btn-danger btn-small" data-hapus-produk="' + p.id + '">Hapus</button></td>';
+    tr.innerHTML = "<td>" + esc(p.name) + "</td><td class=\"uang\">" + fmt(p.price) + "</td><td>" + p.stock + "</td>" +
+      '<td><button class="btn btn-danger btn-small" data-hapus-produk="' + p.id + '" aria-label="Hapus produk ' + esc(p.name) + '">Hapus</button></td>';
     body.appendChild(tr);
   });
   body.querySelectorAll("[data-hapus-produk]").forEach(function (btn) {
@@ -245,7 +267,7 @@ document.getElementById("produk-form").addEventListener("submit", function (e) {
   ok.textContent = "Produk \"" + name + "\" berhasil ditambahkan.";
 });
 
-/* ---------- FITUR 2: Transaksi Penjualan ---------- */
+/* Transaksi penjualan */
 function cartLines() {
   return db.cart.map(function (c) {
     var p = findProduct(c.productId);
@@ -265,12 +287,15 @@ function totals() {
 function renderTransaksi() {
   var jual = document.getElementById("jual-body");
   jual.innerHTML = "";
+  if (db.products.length === 0) {
+    jual.innerHTML = '<tr><td colspan="5" class="muted">Belum ada produk.</td></tr>';
+  }
   db.products.forEach(function (p) {
     var tr = document.createElement("tr");
     var disabled = p.stock <= 0 ? "disabled" : "";
     var stokLabel = p.stock <= 0 ? "Habis" : String(p.stock);
-    tr.innerHTML = "<td>" + esc(p.name) + "</td><td>" + fmt(p.price) + "</td><td>" + stokLabel + "</td>" +
-      '<td><input type="number" class="qty-input" id="qty-' + p.id + '" value="1" min="1" step="1" ' + disabled + '></td>' +
+    tr.innerHTML = "<td>" + esc(p.name) + "</td><td class=\"uang\">" + fmt(p.price) + "</td><td>" + stokLabel + "</td>" +
+      '<td><input type="number" class="qty-input" id="qty-' + p.id + '" value="1" min="1" step="1" aria-label="Jumlah ' + esc(p.name) + '" ' + disabled + '></td>' +
       '<td><button class="btn btn-small btn-tambah" data-tambah="' + p.id + '" ' + disabled + '>Tambah</button></td>';
     jual.appendChild(tr);
   });
@@ -299,11 +324,11 @@ function renderTransaksi() {
   }
   lines.forEach(function (l) {
     var tr = document.createElement("tr");
-    tr.innerHTML = "<td>" + esc(l.product.name) + "</td><td>" + fmt(l.product.price) + "</td>" +
-      '<td><button class="btn-ghost" data-kurang="' + l.product.id + '">−</button> ' + l.qty +
-      ' <button class="btn-ghost" data-tambah-qty="' + l.product.id + '">+</button></td>' +
-      "<td>" + fmt(l.subtotal) + "</td>" +
-      '<td><button class="btn btn-danger btn-small" data-hapus-item="' + l.product.id + '">Hapus</button></td>';
+    tr.innerHTML = "<td>" + esc(l.product.name) + "</td><td class=\"uang\">" + fmt(l.product.price) + "</td>" +
+      '<td><button class="btn-ghost" data-kurang="' + l.product.id + '" aria-label="Kurangi jumlah ' + esc(l.product.name) + '">−</button> ' + l.qty +
+      ' <button class="btn-ghost" data-tambah-qty="' + l.product.id + '" aria-label="Tambah jumlah ' + esc(l.product.name) + '">+</button></td>' +
+      "<td class=\"uang\">" + fmt(l.subtotal) + "</td>" +
+      '<td><button class="btn btn-danger btn-small" data-hapus-item="' + l.product.id + '" aria-label="Hapus ' + esc(l.product.name) + ' dari keranjang">Hapus</button></td>';
     ker.appendChild(tr);
   });
   ker.querySelectorAll("[data-kurang]").forEach(function (btn) {
@@ -377,8 +402,8 @@ document.getElementById("bayar-form").addEventListener("submit", function (e) {
   db.cart = [];
   save();
 
-  var isi = "<p><b>" + trx.id + "</b> — " + trx.date + "</p><ul>" +
-    trx.items.map(function (it) { return "<li>" + esc(it.name) + " × " + it.qty + " — " + fmt(it.subtotal) + "</li>"; }).join("") +
+  var isi = "<p><b>" + trx.id + "</b> · " + trx.date + "</p><ul>" +
+    trx.items.map(function (it) { return "<li>" + esc(it.name) + " × " + it.qty + " · " + fmt(it.subtotal) + "</li>"; }).join("") +
     "</ul><p>Subtotal: " + fmt(trx.subtotal) + "<br>Diskon (" + trx.discountPct + "%): " + fmt(trx.discountRp) +
     "<br><b>Total: " + fmt(trx.total) + "</b><br>Dibayar: " + fmt(trx.paid) + "<br><b>Kembalian: " + fmt(trx.change) + "</b></p>";
   document.getElementById("struk-isi").innerHTML = isi;
@@ -392,7 +417,7 @@ document.getElementById("btn-struk-tutup").addEventListener("click", function ()
   document.getElementById("struk").classList.add("hidden");
 });
 
-/* ---------- FITUR 3: Riwayat Transaksi ---------- */
+/* Riwayat transaksi */
 function renderRiwayat() {
   document.getElementById("total-transaksi").textContent = String(db.transactions.length);
   var pemasukan = db.transactions.reduce(function (s, t) { return s + t.total; }, 0);
@@ -403,9 +428,9 @@ function renderRiwayat() {
   body.innerHTML = "";
   db.transactions.forEach(function (trx, idx) {
     var tr = document.createElement("tr");
-    tr.innerHTML = "<td>" + trx.id + "</td><td>" + trx.date + "</td><td>" + trx.items.length + " item</td><td>" + fmt(trx.total) + "</td><td>" + fmt(trx.paid) + "</td><td>" + fmt(trx.change) + "</td>" +
-      '<td><button class="btn-ghost" data-detail="' + idx + '">Detail</button> ' +
-      '<button class="btn btn-danger btn-small" data-hapus-trx="' + idx + '">Hapus</button></td>';
+    tr.innerHTML = "<td>" + trx.id + "</td><td>" + trx.date + "</td><td>" + trx.items.length + " item</td><td class=\"uang\">" + fmt(trx.total) + "</td><td class=\"uang\">" + fmt(trx.paid) + "</td><td class=\"uang\">" + fmt(trx.change) + "</td>" +
+      '<td><button class="btn-ghost" data-detail="' + idx + '" aria-label="Lihat detail ' + trx.id + '">Detail</button> ' +
+      '<button class="btn btn-danger btn-small" data-hapus-trx="' + idx + '" aria-label="Hapus transaksi ' + trx.id + '">Hapus</button></td>';
     body.appendChild(tr);
     var det = document.createElement("tr");
     det.className = "detail-row";
@@ -438,7 +463,7 @@ document.getElementById("btn-hapus-riwayat").addEventListener("click", function 
   save(); renderAll();
 });
 
-/* ---------- Reset demo ---------- */
+/* Reset demo */
 document.getElementById("btn-reset").addEventListener("click", function () {
   if (!confirm("Reset semua data KasirKu ke data awal?")) return;
   localStorage.removeItem(KEY);
@@ -449,7 +474,7 @@ document.getElementById("btn-reset").addEventListener("click", function () {
   renderAll();
 });
 
-/* ---------- Init ---------- */
+/* Init */
 function renderAll() { renderProduk(); renderTransaksi(); renderRiwayat(); }
 renderAll();
 </script>
