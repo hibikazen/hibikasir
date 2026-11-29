@@ -73,7 +73,7 @@
   <!-- Kelola produk -->
   <section id="section-produk">
     <h2>Kelola Produk</h2>
-    <form id="produk-form">
+    <form id="produk-form" novalidate>
       <label>Nama Produk
         <input type="text" id="p-nama" placeholder="cth: Kopi Hitam" autocomplete="off">
       </label>
@@ -124,7 +124,7 @@
       <div class="card"><span>Diskon</span><b id="sum-diskon">Rp 0</b></div>
       <div class="card"><span>Total Bayar</span><b id="total-bayar">Rp 0</b></div>
     </div>
-    <form id="bayar-form">
+    <form id="bayar-form" novalidate>
       <label>Diskon (%)
         <input type="number" id="diskon" value="0" min="0" max="100" step="1">
       </label>
@@ -280,7 +280,8 @@ function totals() {
   var subtotal = lines.reduce(function (s, l) { return s + l.subtotal; }, 0);
   var pct = Number(document.getElementById("diskon").value);
   if (!Number.isFinite(pct)) pct = 0;
-  var discountRp = Math.round(subtotal * pct / 100);
+  var dispPct = Math.min(Math.max(pct, 0), 100);
+  var discountRp = Math.round(subtotal * dispPct / 100);
   return { lines: lines, subtotal: subtotal, pct: pct, discountRp: discountRp, total: subtotal - discountRp };
 }
 
