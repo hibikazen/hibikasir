@@ -3,11 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KasirKu: Aplikasi Kasir Sederhana</title>
+<title>HibiKasir: Aplikasi Kasir Sederhana</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #faf8f2; color: #1c1a17; line-height: 1.5; }
   header { max-width: 960px; margin: 0 auto; padding: 28px 24px 18px; border-bottom: 2px solid #1c1a17; }
+  .head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  #app.hidden { display: none; }
+  #section-login { max-width: 480px; margin: 40px auto; }
+  #login-form { flex-direction: column; align-items: stretch; }
   header h1 { margin: 0; font-size: 30px; }
   header p { margin: 6px 0 0; color: #5f5a52; }
   nav { max-width: 960px; margin: 0 auto; padding: 16px 24px 0; display: flex; }
@@ -58,9 +62,31 @@
 </style>
 </head>
 <body>
+<section id="section-login">
+  <h2>Masuk ke HibiKasir</h2>
+  <p class="muted">Masuk dengan akun demo untuk memakai aplikasi kasir.</p>
+  <form id="login-form" novalidate>
+    <label>Username
+      <input type="text" id="login-username" placeholder="cth: admin" autocomplete="username">
+    </label>
+    <label>Password
+      <input type="password" id="login-password" placeholder="cth: admin123" autocomplete="current-password">
+    </label>
+    <button type="submit" class="btn" id="btn-login">Masuk</button>
+  </form>
+  <p id="login-error" class="error"></p>
+  <p class="muted">Akun demo: admin / admin123</p>
+</section>
+
+<div id="app" class="hidden">
 <header>
-  <h1>KasirKu</h1>
-  <p>Aplikasi kasir sederhana. Kelola produk, layani penjualan, dan lihat riwayat transaksi.</p>
+  <div class="head-row">
+    <div>
+      <h1>HibiKasir</h1>
+      <p>Aplikasi kasir sederhana. Kelola produk, layani penjualan, dan lihat riwayat transaksi.</p>
+    </div>
+    <button id="btn-logout" class="btn-ghost" type="button">Keluar</button>
+  </div>
 </header>
 
 <nav>
@@ -163,13 +189,16 @@
 </main>
 
 <footer>
-  KasirKu. Data tersimpan di browser (localStorage). &nbsp;·&nbsp;
+  HibiKasir. Data tersimpan di browser (localStorage). &nbsp;·&nbsp;
   <button id="btn-reset">Reset Data Demo</button>
 </footer>
+</div>
 
 <script>
 "use strict";
-var KEY = "kasirku_data_v1";
+var KEY = "hibikasir_data_v1";
+var SESSION_KEY = "hibikasir_session";
+var DEMO_USER = { username: "admin", password: "admin123" };
 
 var SEED = [
   { id: "P1", name: "Kopi Hitam",  price: 8000,  stock: 20 },
@@ -205,6 +234,31 @@ function findProduct(id) {
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
+
+/* Login */
+function showApp(loggedIn) {
+  document.getElementById("section-login").classList.toggle("hidden", loggedIn);
+  document.getElementById("app").classList.toggle("hidden", !loggedIn);
+}
+
+document.getElementById("login-form").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var err = document.getElementById("login-error");
+  err.textContent = "";
+  var user = document.getElementById("login-username").value.trim();
+  var pass = document.getElementById("login-password").value;
+  if (!user) { err.textContent = "Username wajib diisi."; return; }
+  if (!pass) { err.textContent = "Password wajib diisi."; return; }
+  if (user !== DEMO_USER.username || pass !== DEMO_USER.password) { err.textContent = "Username atau password salah."; return; }
+  sessionStorage.setItem(SESSION_KEY, "1");
+  showApp(true);
+});
+
+document.getElementById("btn-logout").addEventListener("click", function () {
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById("login-password").value = "";
+  showApp(false);
+});
 
 /* Tab */
 document.querySelectorAll("nav button").forEach(function (btn) {
@@ -466,7 +520,7 @@ document.getElementById("btn-hapus-riwayat").addEventListener("click", function 
 
 /* Reset demo */
 document.getElementById("btn-reset").addEventListener("click", function () {
-  if (!confirm("Reset semua data KasirKu ke data awal?")) return;
+  if (!confirm("Reset semua data HibiKasir ke data awal?")) return;
   localStorage.removeItem(KEY);
   db = load();
   document.getElementById("struk").classList.add("hidden");
@@ -478,6 +532,7 @@ document.getElementById("btn-reset").addEventListener("click", function () {
 /* Init */
 function renderAll() { renderProduk(); renderTransaksi(); renderRiwayat(); }
 renderAll();
+showApp(sessionStorage.getItem(SESSION_KEY) === "1");
 </script>
 </body>
 </html>

@@ -1,10 +1,10 @@
-# DESIGN.md: KasirKu
+# DESIGN.md: HibiKasir
 
 Arah desain aplikasi kasir sederhana untuk tugas black box testing. Dokumen ini ditulis oleh pengembang sebagai arahan tertulis untuk aplikasi ini.
 
 ## Identitas
 
-KasirKu adalah alat kasir warung: mencatat produk, melayani penjualan, dan menyimpan riwayat. Bahasa visualnya buku kas warung: kertas, tinta, dan satu aksen hijau seperti struk belanja.
+HibiKasir adalah alat kasir warung: mencatat produk, melayani penjualan, dan menyimpan riwayat. Bahasa visualnya buku kas warung: kertas, tinta, dan satu aksen hijau seperti struk belanja.
 
 ## Palet
 
@@ -35,3 +35,4 @@ Struk adalah motif identitas: garis putus-putus dan monospace, seperti struk cet
 - Tabel dibungkus agar bisa digeser di layar kecil: kasir dipakai dari HP juga.
 - Semua tombol bekerja, tidak ada tombol hiasan. Setiap kolom input punya label yang terlihat.
 - Data contoh adalah lima produk warung (kopi, teh, mie, roti, air mineral) dan jelas berlabel data demo yang bisa direset.
+- Layar login mengikuti arah yang sama: satu kartu kertas dengan form vertikal, tanpa hiasan tambahan. Akun demo (admin / admin123) ditulis jujur di layar login, bukan disembunyikan: login ini hanya peragaan di sisi browser, bukan otentikasi server. Sesi disimpan di sessionStorage, jadi menutup tab berarti keluar.
